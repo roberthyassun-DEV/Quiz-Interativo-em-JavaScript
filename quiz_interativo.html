@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Programação</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #111827;
+      padding: 30px;
+      border-radius: 12px;
+      width: 380px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .review {
+      text-align: left;
+      margin-top: 15px;
+    }
+
+    .correct { color: lightgreen; }
+    .wrong { color: #ff6b6b; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Quiz Rápido</h1>
+  <p id="question"></p>
+
+  <div id="answers"></div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  const quiz = [
+    {
+      question: "Qual linguagem roda no navegador?",
+      options: ["Python", "JavaScript", "Kotlin"],
+      correct: 1
+    },
+    {
+      question: "Qual linguagem é usada para estilizar páginas?",
+      options: ["HTML", "CSS", "Java"],
+      correct: 1
+    },
+    {
+      question: "Qual dessas é uma linguagem de programação?",
+      options: ["HTML", "CSS", "Python"],
+      correct: 2
+    },
+    {
+      question: "Qual dessas é usada para estruturar páginas web?",
+      options: ["HTML", "Python", "C++"],
+      correct: 0
+    },
+    {
+      question: "Qual dessas é uma linguagem orientada a objetos?",
+      options: ["Java", "HTML", "CSS"],
+      correct: 0
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  const userAnswers = []; // guarda respostas do usuário
+
+  function loadQuestion() {
+    const q = quiz[currentQuestion];
+    document.getElementById("question").innerText = q.question;
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+      const btn = document.createElement("button");
+      btn.innerText = option;
+      btn.onclick = () => checkAnswer(index);
+      answersDiv.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(answer) {
+    userAnswers.push(answer);
+
+    if (answer === quiz[currentQuestion].correct) {
+      score++;
+    }
+
+    currentQuestion++;
+
+    if (currentQuestion < quiz.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    let reviewHTML = "<div class='review'>";
+
+    quiz.forEach((q, index) => {
+      const userAnswer = userAnswers[index];
+      const correctAnswer = q.correct;
+      const isCorrect = userAnswer === correctAnswer;
+
+      reviewHTML += `
+        <p>
+          <strong>${index + 1}. ${q.question}</strong><br>
+          Sua resposta: <span class="${isCorrect ? 'correct' : 'wrong'}">${q.options[userAnswer]}</span><br>
+          Resposta correta: <span class="correct">${q.options[correctAnswer]}</span>
+        </p>
+      `;
+    });
+
+    reviewHTML += "</div>";
+
+    document.querySelector(".container").innerHTML = `
+      <h1>Resultado Final</h1>
+      <p>Você acertou ${score} de ${quiz.length} perguntas</p>
+      ${reviewHTML}
+    `;
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
